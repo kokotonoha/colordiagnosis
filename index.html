@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>あなたのイメージカラー診断 ― Gemstone Palette</title>
+<meta name="description" content="10の質問であなたの内面を映し出すイメージカラーを、宝石のような名前で診断します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Italiana&family=Noto+Serif+JP:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0e0d12;
+    --bg-soft: #1a1820;
+    --bg-card: rgba(28, 26, 36, 0.65);
+    --gold: #c9a96b;
+    --gold-bright: #e6c98a;
+    --gold-deep: #8a7448;
+    --ivory: #f4ede0;
+    --ivory-soft: #d8cdb8;
+    --ash: #6b6470;
+    --ash-soft: #9b94a0;
+    --line: rgba(201, 169, 107, 0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Noto Serif JP", serif;
+    background: var(--bg-deep);
+    color: var(--ivory);
+    min-height: 100vh;
+    line-height: 1.95;
+    position: relative;
+    overflow-x: hidden;
+    font-weight: 300;
+  }
+
+  /* 背景の宝石的な光のレイヤー */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 15% 0%, rgba(143, 90, 130, 0.25) 0%, transparent 45%),
+      radial-gradient(ellipse at 85% 25%, rgba(70, 100, 145, 0.22) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 100%, rgba(180, 120, 70, 0.18) 0%, transparent 55%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* グレイン質感 */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: 0;
+    mix-blend-mode: overlay;
+  }
+
+  .container {
+    max-width: 660px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ヘッダー */
+  header {
+    text-align: center;
+    padding: 3.5rem 0 2.5rem;
+  }
+
+  .header-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    color: var(--gold);
+    font-family: "Italiana", serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.4em;
+  }
+
+  .header-mark-line {
+    width: 30px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.6;
+  }
+
+  h1 {
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 300;
+    font-size: 2rem;
+    color: var(--ivory);
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--gold-bright);
+    font-weight: 400;
+  }
+
+  .header-jp {
+    font-family: "Noto Serif JP", serif;
+    font-weight: 300;
+    font-size: 0.95rem;
+    color: var(--ivory-soft);
+    letter-spacing: 0.2em;
+  }
+
+  /* カード */
+  .card {
+    background: var(--bg-card);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 3rem 1.85rem;
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    position: relative;
+    animation: cardIn 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* カード四隅の装飾 */
+  .card::before,
+  .card::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--gold);
+    opacity: 0.7;
+  }
+  .card::before { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+  .card::after { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .intro-text {
+    font-size: 1rem;
+    color: var(--ivory);
+    margin-bottom: 2rem;
+    line-height: 2.15;
+    font-weight: 300;
+  }
+
+  .intro-text p + p { margin-top: 1.1rem; }
+
+  .intro-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 2rem 0;
+    color: var(--gold);
+  }
+
+  .intro-divider-line {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .intro-divider-mark {
+    font-family: "Italiana", serif;
+    font-size: 1rem;
+    letter-spacing: 0.3em;
+  }
+
+  /* ボタン */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    width: 100%;
+    padding: 1.2rem 2rem;
+    background: linear-gradient(135deg, var(--gold-deep) 0%, var(--gold) 50%, var(--gold-bright) 100%);
+    color: var(--bg-deep);
+    border: none;
+    border-radius: 1px;
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 500;
+    font-size: 1.05rem;
+    letter-spacing: 0.3em;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(201, 169, 107, 0.25);
+  }
+
+  .btn-primary::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    transition: left 0.7s;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 40px rgba(201, 169, 107, 0.4);
+  }
+
+  .btn-primary:hover::before { left: 120%; }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    display: inline-block;
+    padding: 1rem 2rem;
+    background: transparent;
+    color: var(--gold-bright);
+    border: 1px solid var(--gold);
+    border-radius: 1px;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1rem;
+    letter-spacing: 0.25em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .btn-secondary:hover {
+    background: var(--gold);
+    color: var(--bg-deep);
+  }
+
+  /* 進捗 */
+  .progress { margin-bottom: 2.5rem; }
+
+  .progress-text {
+    font-family: "Italiana", serif;
+    font-size: 0.85rem;
+    color: var(--gold-bright);
+    text-align: center;
+    letter-spacing: 0.4em;
+    margin-bottom: 1rem;
+  }
+
+  .progress-bar {
+    height: 1px;
+    background: var(--line);
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
+    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 0 8px rgba(230, 201, 138, 0.6);
+  }
+
+  /* 質問 */
+  .question {
+    font-family: "Noto Serif JP", serif;
+    font-size: 1.18rem;
+    font-weight: 400;
+    color: var(--ivory);
+    margin-bottom: 2rem;
+    line-height: 1.9;
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+
+  .question-num {
+    display: block;
+    font-family: "Italiana", serif;
+    font-size: 0.8rem;
+    color: var(--gold);
+    letter-spacing: 0.4em;
+    margin-bottom: 0.75rem;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 1.2rem 1.4rem;
+    background: rgba(244, 237, 224, 0.04);
+    border: 1px solid var(--line);
+    border-radius: 1px;
+    font-family: "Noto Serif JP", serif;
+    font-weight: 300;
+    font-size: 0.98rem;
+    color: var(--ivory);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    line-height: 1.7;
+    letter-spacing: 0.03em;
+    animation: optionIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    position: relative;
+  }
+
+  .option::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    background: var(--gold);
+    transition: width 0.3s ease;
+  }
+
+  @keyframes optionIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .option:hover {
+    background: rgba(201, 169, 107, 0.08);
+    border-color: var(--gold);
+    transform: translateX(4px);
+    color: var(--gold-bright);
+  }
+
+  .option:hover::before { width: 3px; }
+  .option:active { transform: translateX(2px) scale(0.99); }
+
+  /* 結果画面 */
+  #result-screen { padding: 0; overflow: hidden; }
+
+  .result-color-display {
+    height: 280px;
+    width: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .result-color-display::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.4) 100%);
+    z-index: 1;
+  }
+
+  .result-color-display::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: 0.25;
+    mix-blend-mode: overlay;
+    z-index: 2;
+  }
+
+  .color-hex {
+    position: relative;
+    z-index: 3;
+    font-family: "Italiana", serif;
+    font-size: 1.4rem;
+    color: rgba(255, 255, 255, 0.85);
+    letter-spacing: 0.4em;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+    animation: hexFade 1.2s ease 0.5s both;
+  }
+
+  @keyframes hexFade {
+    from { opacity: 0; letter-spacing: 0.6em; }
+    to { opacity: 1; letter-spacing: 0.4em; }
+  }
+
+  .result-content {
+    padding: 2.5rem 1.85rem 3rem;
+  }
+
+  .result-eyebrow {
+    font-family: "Italiana", serif;
+    text-align: center;
+    color: var(--gold);
+    letter-spacing: 0.5em;
+    font-size: 0.8rem;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+
+  .result-color-name {
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 400;
+    font-size: 2.4rem;
+    color: var(--ivory);
+    text-align: center;
+    line-height: 1.3;
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.05em;
+  }
+
+  .result-color-name em {
+    font-style: italic;
+    color: var(--gold-bright);
+  }
+
+  .result-color-jp {
+    text-align: center;
+    color: var(--ivory-soft);
+    font-family: "Noto Serif JP", serif;
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.2em;
+  }
+
+  .result-catch {
+    text-align: center;
+    color: var(--gold-bright);
+    font-style: italic;
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 400;
+    font-size: 1.15rem;
+    margin-bottom: 2.5rem;
+    letter-spacing: 0.08em;
+  }
+
+  .result-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 0 0 2rem;
+    color: var(--gold);
+  }
+
+  .result-divider-line {
+    width: 50px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .result-divider-mark {
+    font-family: "Italiana", serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.3em;
+  }
+
+  .result-description {
+    font-size: 1rem;
+    line-height: 2.2;
+    color: var(--ivory);
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+  }
+
+  .result-description p + p { margin-top: 1.2rem; }
+
+  /* スタイリング提案セクション */
+  .style-section {
+    background: rgba(244, 237, 224, 0.03);
+    border: 1px solid var(--line);
+    padding: 1.85rem 1.5rem;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+
+  .style-section-title {
+    font-family: "Italiana", serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .style-item { margin-bottom: 1.35rem; }
+
+  .style-item:last-child { margin-bottom: 0; }
+
+  .style-label {
+    font-family: "Cormorant Garamond", serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--gold-bright);
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.1em;
+  }
+
+  .style-value {
+    font-size: 0.95rem;
+    line-height: 1.95;
+    color: var(--ivory);
+    font-weight: 300;
+  }
+
+  /* アクション */
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    align-items: center;
+  }
+
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 1.15rem 1.5rem;
+    background: var(--ivory);
+    color: var(--bg-deep);
+    border: none;
+    border-radius: 1px;
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 500;
+    font-size: 1rem;
+    letter-spacing: 0.25em;
+    text-decoration: none;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+  }
+
+  .share-btn:hover {
+    background: var(--gold-bright);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(201, 169, 107, 0.3);
+  }
+
+  .share-btn svg { width: 14px; height: 14px; }
+
+  footer {
+    text-align: center;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    color: var(--ash-soft);
+    font-family: "Italiana", serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.4em;
+    opacity: 0.7;
+  }
+
+  .hidden { display: none !important; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-deep); }
+
+  @media (min-width: 768px) {
+    h1 { font-size: 2.5rem; }
+    .result-color-name { font-size: 2.8rem; }
+    .card { padding: 4rem 3rem; }
+    .result-content { padding: 3rem 3rem 3.5rem; }
+    .result-color-display { height: 340px; }
+    .question { font-size: 1.25rem; }
+  }
+
+  @media (max-width: 380px) {
+    h1 { font-size: 1.65rem; }
+    .result-color-name { font-size: 1.85rem; }
+    .card { padding: 2.25rem 1.4rem; }
+    .result-content { padding: 2rem 1.4rem 2.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="header-mark">
+      <span class="header-mark-line"></span>
+      <span>GEMSTONE PALETTE</span>
+      <span class="header-mark-line"></span>
+    </div>
+    <h1>あなたの<em>イメージカラー</em><br>診断</h1>
+    <div class="header-jp">— 10の質問であなたの色を見つける —</div>
+  </header>
+
+  <!-- スタート画面 -->
+  <section id="start-screen" class="card">
+    <div class="intro-text">
+      <p>人にはそれぞれ、その人らしさを映し出す色があります。10の質問に答えていくと、あなたの内面にぴったりのカラーが見えてきます。</p>
+      <p>静かな場所で、直感のまま選んでみてください。所要時間はおよそ2分です。</p>
+    </div>
+    <div class="intro-divider">
+      <span class="intro-divider-line"></span>
+      <span class="intro-divider-mark">◆</span>
+      <span class="intro-divider-line"></span>
+    </div>
+    <button class="btn-primary" onclick="startQuiz()">
+      <span>Begin</span>
+    </button>
+  </section>
+
+  <!-- 質問画面 -->
+  <section id="quiz-screen" class="card hidden">
+    <div class="progress">
+      <div class="progress-text" id="progress-text">01 / 10</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width: 10%"></div></div>
+    </div>
+    <div class="question">
+      <span class="question-num" id="question-num">QUESTION ONE</span>
+      <span id="question-text"></span>
+    </div>
+    <div class="options" id="options-container"></div>
+  </section>
+
+  <!-- 結果画面 -->
+  <section id="result-screen" class="card hidden">
+    <div class="result-color-display" id="color-display">
+      <div class="color-hex" id="color-hex"></div>
+    </div>
+    <div class="result-content">
+      <div class="result-eyebrow">Your Color</div>
+      <div class="result-color-name" id="result-color-name"></div>
+      <div class="result-color-jp" id="result-color-jp"></div>
+      <div class="result-catch" id="result-catch"></div>
+      <div class="result-divider">
+        <span class="result-divider-line"></span>
+        <span class="result-divider-mark">◆</span>
+        <span class="result-divider-line"></span>
+      </div>
+      <div class="result-description" id="result-description"></div>
+      <div class="style-section">
+        <div class="style-section-title">Style Notes</div>
+        <div id="style-list"></div>
+      </div>
+      <div class="actions">
+        <a id="share-x" class="share-btn" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          <span>Share on X</span>
+        </a>
+        <button class="btn-secondary" onclick="restart()">Try Again</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>― GEMSTONE PALETTE ―</p>
+  </footer>
+</div>
+
+<script>
+const questions = [
+  { q: "晴れた朝、心が満たされるのは?", options: [
+    { text: "きらめく日差しの中、街を歩く", score: { W: 2, B: 2, V: 1 } },
+    { text: "風に揺れる木々を窓越しに眺める", score: { C: 2, B: 1, S: 2 } },
+    { text: "厚いカーテンを閉めたまま音楽を聴く", score: { C: 1, D: 2, V: 1 } },
+    { text: "やわらかな光の中、コーヒーを淹れる", score: { W: 1, B: 1, S: 2 } }
+  ]},
+  { q: "ファッションで惹かれるのは?", options: [
+    { text: "鮮やかで存在感のある色のアイテム", score: { V: 2, B: 1, W: 1 } },
+    { text: "落ち着いた深みのある一色", score: { D: 2, V: 1, C: 1 } },
+    { text: "やわらかく優しい中間色", score: { S: 2, B: 1, W: 1 } },
+    { text: "クールで知的なモノトーン", score: { C: 2, D: 1, S: 1 } }
+  ]},
+  { q: "好きな季節の風景は?", options: [
+    { text: "夏の海と真昼の太陽", score: { W: 2, B: 2, V: 2 } },
+    { text: "春の桜並木と淡い空", score: { W: 1, B: 2, S: 2 } },
+    { text: "秋の夕焼けと紅葉", score: { W: 2, D: 1, V: 1 } },
+    { text: "冬の朝のひんやりした空気", score: { C: 2, B: 1, S: 1 } }
+  ]},
+  { q: "一人の夜、何をしている?", options: [
+    { text: "好きな音楽をかけて踊るように動く", score: { V: 2, B: 1, W: 1 } },
+    { text: "キャンドルを灯して本を開く", score: { D: 2, S: 1, W: 1 } },
+    { text: "湯船にゆっくり浸かる", score: { S: 2, B: 1, W: 1 } },
+    { text: "静かな部屋で映画を観る", score: { D: 1, C: 2, V: 1 } }
+  ]},
+  { q: "理想の旅先は?", options: [
+    { text: "南国のリゾートビーチ", score: { W: 2, B: 2, V: 2 } },
+    { text: "北欧の街並みと美術館", score: { C: 2, B: 1, S: 1 } },
+    { text: "古都の路地と老舗の宿", score: { D: 2, S: 1, W: 1 } },
+    { text: "山奥の温泉と自然", score: { S: 2, D: 1, C: 1 } }
+  ]},
+  { q: "あなたの周囲によく言われるのは?", options: [
+    { text: "華やかで目を引く存在", score: { V: 2, B: 1, W: 1 } },
+    { text: "上品で落ち着いた印象", score: { D: 2, S: 1, C: 1 } },
+    { text: "やわらかく親しみやすい", score: { S: 2, B: 1, W: 1 } },
+    { text: "クールでミステリアス", score: { C: 2, D: 1, V: 1 } }
+  ]},
+  { q: "心が動く花は?", options: [
+    { text: "真紅のバラやガーベラ", score: { W: 1, V: 2, D: 1 } },
+    { text: "白い百合やカラー", score: { C: 2, B: 1, S: 1 } },
+    { text: "淡いピンクのラナンキュラス", score: { W: 1, B: 2, S: 2 } },
+    { text: "深い紫のアイリスや胡蝶蘭", score: { C: 1, D: 2, V: 1 } }
+  ]},
+  { q: "理想のインテリアは?", options: [
+    { text: "ビビッドな色のアートが映える空間", score: { V: 2, B: 2 } },
+    { text: "ダークウッドと真鍮の重厚な部屋", score: { D: 2, W: 1, V: 1 } },
+    { text: "白とリネンのナチュラルな空間", score: { B: 2, S: 2, W: 1 } },
+    { text: "グレーやネイビーのモダンな部屋", score: { C: 2, D: 1, S: 1 } }
+  ]},
+  { q: "心が落ち着く飲み物は?", options: [
+    { text: "鮮やかな色のフルーツティー", score: { W: 1, V: 2, B: 1 } },
+    { text: "深く濃いエスプレッソ", score: { D: 2, V: 1, W: 1 } },
+    { text: "やさしいミルクティーやカフェオレ", score: { S: 2, W: 2, B: 1 } },
+    { text: "澄んだ煎茶やハーブティー", score: { C: 2, S: 1, B: 1 } }
+  ]},
+  { q: "自分を形容するなら?", options: [
+    { text: "情熱的でエネルギッシュ", score: { W: 2, V: 2, B: 1 } },
+    { text: "理知的でクール", score: { C: 2, D: 1, V: 1 } },
+    { text: "穏やかで優しい", score: { S: 2, W: 1, B: 1 } },
+    { text: "神秘的で芯が強い", score: { D: 2, C: 1, V: 1 } }
+  ]}
+];
+
+const results = {
+  WBV: {
+    name: "Coral Flame",
+    jp: "コーラルフレイム",
+    catch: "あたたかく華やかな珊瑚色",
+    color: "#ff6f5e",
+    colorGradient: "linear-gradient(135deg, #ff8b6e 0%, #ff5e5e 50%, #e8425a 100%)",
+    description: [
+      "あなたのイメージカラーは、南の海に咲く珊瑚のような鮮やかな朱色、コーラルフレイム。明るさと温かさをあわせ持ち、そこにいるだけで場の空気を明るくする人です。",
+      "感情豊かで行動力もあり、好きなものには真っ直ぐに向かっていける情熱が魅力。一方で、たくさんの感情を受け取る分、自分をケアする時間も大切にしたいタイプです。あなたの色は、周りに元気を届けます。"
+    ],
+    style: [
+      { label: "Fashion", value: "コーラル、サーモンピンク、ゴールドを差し色に。白と合わせると鮮やかさが引き立ちます。" },
+      { label: "Mood", value: "元気、前向き、太陽のような温度感。何かを始めたい朝にぴったり。" },
+      { label: "Pair Color", value: "オフホワイト、ターコイズブルー、ゴールド" }
+    ]
+  },
+  WBS: {
+    name: "Peach Nectar",
+    jp: "ピーチネクター",
+    catch: "熟した桃のようなやさしい色",
+    color: "#f5b89e",
+    colorGradient: "linear-gradient(135deg, #fad4b8 0%, #f5b89e 50%, #e89a85 100%)",
+    description: [
+      "あなたのイメージカラーは、熟した桃の果肉のようにふんわりと温かい、ピーチネクター。明るさの中に優しさがあり、そばにいる人をほっとさせてくれる色です。",
+      "控えめだけれど、場の空気をやわらかく整える力を持っている人。いつまでも一緒にいたいと思わせる安心感と、さりげない気配りが魅力です。あなたの色は、そっと寄り添う温度感を持っています。"
+    ],
+    style: [
+      { label: "Fashion", value: "ピーチ、アイボリー、ローズベージュ。リネンやコットンなど自然素材とよく合います。" },
+      { label: "Mood", value: "やすらぎ、あたたかさ、初夏の夕暮れ。大切な人に会う日に。" },
+      { label: "Pair Color", value: "クリームホワイト、セージグリーン、ベージュ" }
+    ]
+  },
+  WDV: {
+    name: "Garnet Ember",
+    jp: "ガーネットエンバー",
+    catch: "深く静かに灯るガーネット色",
+    color: "#8a2438",
+    colorGradient: "linear-gradient(135deg, #b03a4d 0%, #8a2438 50%, #5c1426 100%)",
+    description: [
+      "あなたのイメージカラーは、暖炉の中で静かに灯り続ける柘榴石のような、深い赤色、ガーネットエンバー。表には出さなくても、内側に温かな情熱を秘めている色です。",
+      "大切にしているものや信じているものに対して、一途に向き合える人。派手さよりも、長く関わるほど味わいが出る深みが魅力です。あなたの色は、本物を見分ける目を持っています。"
+    ],
+    style: [
+      { label: "Fashion", value: "ボルドー、バーガンディ、深いブラウン。シルクやベルベットなど光沢のある素材とよく合います。" },
+      { label: "Mood", value: "情熱、落ち着き、冬の夜。特別な日に身を包みたい色。" },
+      { label: "Pair Color", value: "ゴールド、ダークネイビー、シャンパンベージュ" }
+    ]
+  },
+  WDS: {
+    name: "Terracotta Dusk",
+    jp: "テラコッタダスク",
+    catch: "夕暮れの土のようなあたたかな色",
+    color: "#b86a4e",
+    colorGradient: "linear-gradient(135deg, #d18a6e 0%, #b86a4e 50%, #8a4a35 100%)",
+    description: [
+      "あなたのイメージカラーは、夕陽に照らされた土や陶器のような、テラコッタダスク。派手さはないけれど、地に足のついたあたたかさを感じさせる色です。",
+      "暮らしや人との時間をていねいに味わい、日々の小さな美しさに気づける感性を持っている人。長く付き合うほど、その良さがじんわり伝わるタイプです。あなたの色は、心地よい日常を作ります。"
+    ],
+    style: [
+      { label: "Fashion", value: "テラコッタ、キャメル、オリーブ。マットな革やウールとよく馴染みます。" },
+      { label: "Mood", value: "落ち着き、安らぎ、秋の夕暮れ。長く愛せる一着に。" },
+      { label: "Pair Color", value: "アイボリー、フォレストグリーン、ダークブラウン" }
+    ]
+  },
+  CBV: {
+    name: "Sapphire Blue",
+    jp: "サファイアブルー",
+    catch: "澄みきった青空のような色",
+    color: "#1e5fb0",
+    colorGradient: "linear-gradient(135deg, #4a8ad4 0%, #1e5fb0 50%, #0d3a7a 100%)",
+    description: [
+      "あなたのイメージカラーは、澄みわたるサファイアのような鮮やかな青、サファイアブルー。明るさと深さの両方を持ち、凛とした印象を与える色です。",
+      "華やかさの中に知性を感じさせ、物事を冷静に見られる一方で、内には静かな情熱を持っている人。頼られることも多いタイプです。あなたの色は、品の良さと芯の強さを兼ね備えています。"
+    ],
+    style: [
+      { label: "Fashion", value: "ロイヤルブルー、ホワイト、シルバー。シャープなラインのアイテムによく合います。" },
+      { label: "Mood", value: "知性、さわやかさ、晴れた冬空。大事な予定がある日に。" },
+      { label: "Pair Color", value: "ピュアホワイト、シルバーグレー、ゴールド" }
+    ]
+  },
+  CBS: {
+    name: "Moonstone Mist",
+    jp: "ムーンストーンミスト",
+    catch: "月光石のようなやさしい銀青色",
+    color: "#bcc8d4",
+    colorGradient: "linear-gradient(135deg, #d4dce5 0%, #bcc8d4 50%, #95a3b3 100%)",
+    description: [
+      "あなたのイメージカラーは、月光石がそっと放つ淡い銀青色、ムーンストーンミスト。控えめだけれど、見るたびに違う表情を感じさせる、やわらかく奥行きのある色です。",
+      "多くを語らなくても、そばにいると心が落ち着く。そんな静かな存在感を持っている人です。繊細な感性で世界を受け取り、さりげない気遣いができるタイプ。あなたの色は、そっと空気を澄ませます。"
+    ],
+    style: [
+      { label: "Fashion", value: "ライトグレー、アイスブルー、白銀。シルクやサテンなど光沢のある素材とよく合います。" },
+      { label: "Mood", value: "静けさ、やわらかさ、月夜。ひとりの時間を大切にする日に。" },
+      { label: "Pair Color", value: "ホワイト、ペールピンク、シルバー" }
+    ]
+  },
+  CDV: {
+    name: "Emerald Night",
+    jp: "エメラルドナイト",
+    catch: "夜の森のような深い翠色",
+    color: "#0a5c4a",
+    colorGradient: "linear-gradient(135deg, #1d8a6f 0%, #0a5c4a 50%, #03382c 100%)",
+    description: [
+      "あなたのイメージカラーは、夜の森とエメラルドが溶け合ったような深い翠色、エメラルドナイト。鮮やかさの中に落ち着きがあり、見ていると引き込まれる色です。",
+      "流行や周りの意見に左右されず、自分の美しいと思うものを大切にできる人。多くを見せないからこそ、話すほどに魅力が伝わるタイプ。あなたの色は、ゆっくり味わうほどに深まります。"
+    ],
+    style: [
+      { label: "Fashion", value: "ディープグリーン、ブラック、ゴールド。ベルベットや革など質感のある素材によく映えます。" },
+      { label: "Mood", value: "落ち着き、上品さ、深い森。一目置かれたい場面に。" },
+      { label: "Pair Color", value: "ゴールド、アイボリー、ダークブラウン" }
+    ]
+  },
+  CDS: {
+    name: "Amethyst Shadow",
+    jp: "アメジストシャドウ",
+    catch: "紫水晶のようなやわらかな陰り色",
+    color: "#6b4d7a",
+    colorGradient: "linear-gradient(135deg, #8a6a9a 0%, #6b4d7a 50%, #43304f 100%)",
+    description: [
+      "あなたのイメージカラーは、紫水晶の奥にそっと佇むような、アメジストシャドウ。控えめだけれど、見る人の心に残る奥ゆかしい色です。",
+      "静かな時間の中でじっくり考えることを大切にし、人の気持ちの機微にも気づける繊細さを持っている人。芸術や言葉、内面的な世界に惹かれるタイプです。あなたの色は、語らずに伝わる詩情を持っています。"
+    ],
+    style: [
+      { label: "Fashion", value: "プラム、グレージュ、スモーキーラベンダー。マットなウールやニットとよく馴染みます。" },
+      { label: "Mood", value: "しずけさ、やわらかさ、霧の朝。ひとりの時間を楽しむ日に。" },
+      { label: "Pair Color", value: "シャンパンゴールド、グレー、ダスティピンク" }
+    ]
+  }
+};
+
+const numWords = ["ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN"];
+
+let currentQuestion = 0;
+let scores = { W: 0, C: 0, B: 0, D: 0, V: 0, S: 0 };
+
+function startQuiz() {
+  document.getElementById("start-screen").classList.add("hidden");
+  document.getElementById("quiz-screen").classList.remove("hidden");
+  currentQuestion = 0;
+  scores = { W: 0, C: 0, B: 0, D: 0, V: 0, S: 0 };
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = questions[currentQuestion];
+  document.getElementById("question-text").textContent = q.q;
+  document.getElementById("question-num").textContent = `QUESTION ${numWords[currentQuestion]}`;
+  document.getElementById("progress-text").textContent = `${String(currentQuestion + 1).padStart(2, "0")} / 10`;
+  document.getElementById("progress-fill").style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+  const container = document.getElementById("options-container");
+  container.innerHTML = "";
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = opt.text;
+    btn.style.animationDelay = `${idx * 0.08}s`;
+    btn.onclick = () => selectOption(opt.score);
+    container.appendChild(btn);
+  });
+
+  document.getElementById("quiz-screen").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function selectOption(score) {
+  for (const key in score) scores[key] += score[key];
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    const card = document.getElementById("quiz-screen");
+    card.style.transition = "opacity 0.35s ease";
+    card.style.opacity = "0";
+    setTimeout(() => {
+      showQuestion();
+      card.style.opacity = "1";
+    }, 350);
+  } else {
+    showResult();
+  }
+}
+
+function determineType() {
+  // 同点時は後者(C, D, S)を優先
+  const w = scores.W > scores.C ? "W" : "C";
+  const b = scores.B > scores.D ? "B" : "D";
+  const v = scores.V > scores.S ? "V" : "S";
+  return w + b + v;
+}
+
+function showResult() {
+  document.getElementById("quiz-screen").classList.add("hidden");
+  const resultScreen = document.getElementById("result-screen");
+  resultScreen.classList.remove("hidden");
+
+  const type = determineType();
+  const r = results[type];
+
+  // カラーディスプレイの背景を結果カラーに
+  document.getElementById("color-display").style.background = r.colorGradient;
+  document.getElementById("color-hex").textContent = r.color.toUpperCase();
+
+  document.getElementById("result-color-name").innerHTML = `<em>${r.name}</em>`;
+  document.getElementById("result-color-jp").textContent = r.jp;
+  document.getElementById("result-catch").textContent = r.catch;
+
+  const descEl = document.getElementById("result-description");
+  descEl.innerHTML = r.description.map(p => `<p>${p}</p>`).join("");
+
+  const styleList = document.getElementById("style-list");
+  styleList.innerHTML = r.style.map(s => `
+    <div class="style-item">
+      <div class="style-label">${s.label}</div>
+      <div class="style-value">${s.value}</div>
+    </div>
+  `).join("");
+
+  const shareText = `わたしのイメージカラーは「${r.jp}（${r.name}）」でした✦\n${r.catch}\n#イメージカラー診断`;
+  const shareUrl = window.location.href.split("?")[0];
+  document.getElementById("share-x").href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+
+  resultScreen.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function restart() {
+  document.getElementById("result-screen").classList.add("hidden");
+  document.getElementById("start-screen").classList.remove("hidden");
+  document.getElementById("start-screen").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+</script>
+</body>
+</html>
